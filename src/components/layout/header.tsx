@@ -4,29 +4,28 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { PiList, PiSignOut, PiUser, PiX } from "react-icons/pi";
+import { PiList, PiX } from "react-icons/pi";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { useAuth } from "@/components/providers/auth-provider";
 import { useIntent } from "@/components/providers/intent-provider";
 import { useBusinessInquiry } from "@/components/providers/business-inquiry-provider";
 import { getAppSignupUrl } from "@/lib/app-links";
 import { cn } from "@/lib/utils";
+import { getPartnerForPath } from "@/lib/partners";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DE028E] focus-visible:ring-offset-2 dark:focus-visible:ring-[#FEC2E8] dark:focus-visible:ring-offset-[#141414]";
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
-  const { user, logout } = useAuth();
-  const { intent, setIntent } = useIntent();
+  const { intent: savedIntent, setIntent } = useIntent();
+  const partner = getPartnerForPath(pathname);
+  const intent = partner ? "company" : savedIntent;
   const { openRequestModal } = useBusinessInquiry();
-  const isDashboard = pathname.startsWith("/dashboard");
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 12);
@@ -88,7 +87,13 @@ export function Header() {
     };
   }, [isMenuOpen]);
 
-  const navLinks = [
+  const navLinks = partner ? [
+    { name: "About Kairos", href: "#about" },
+    { name: "Services", href: "#services" },
+    { name: "Reviews", href: "#reviews" },
+    { name: "Pricing", href: "#pricing" },
+    { name: "How it works", href: "#how-it-works" },
+  ] : [
     { name: "How it works", href: "/#how-it-works" },
     { name: "Product", href: "/#product" },
     { name: "About", href: "/about" },
@@ -103,19 +108,7 @@ export function Header() {
   };
 
   const primaryHref = getAppSignupUrl("talent");
-  const primaryLabel = intent === "talent" ? "Create your profile" : "Send your scope";
-  const userInitials = user
-    ? `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase()
-    : "";
-
-  const handleLogout = () => {
-    logout();
-    setIsUserMenuOpen(false);
-    router.push("/");
-  };
-
-  if (user && isDashboard) return null;
-
+  const primaryLabel = partner ? "Find your next hire" : intent === "talent" ? "Create your profile" : "Send your scope";
   const primaryAction =
     intent === "talent" ? (
       <a
@@ -155,29 +148,27 @@ export function Header() {
         )}
       >
         <div className="kairos-header-row flex h-14 items-center justify-between gap-3">
-          {!isDashboard && (
-            <Link
-              href="/"
-              aria-label="Kairos Nexus Global home"
-              className={cn(
-                "kairos-header-brand flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2",
-                focusRing,
-              )}
-            >
-              <Image
-                src="/logo.png"
-                alt=""
-                width={36}
-                height={40}
-                priority
-                className="h-10 w-9 shrink-0 object-contain"
-              />
-              <span aria-hidden="true" className="kairos-header-wordmark text-[#171717] dark:text-[#F5F5F2]">
-                <span className="kairos-header-wordmark-primary">kairos</span>
-                <span className="kairos-header-wordmark-secondary">NEXUS GLOBAL</span>
-              </span>
-            </Link>
-          )}
+          <Link
+            href="/"
+            aria-label="Kairos Nexus Global home"
+            className={cn(
+              "kairos-header-brand flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2",
+              focusRing,
+            )}
+          >
+            <Image
+              src="/logo.png"
+              alt=""
+              width={36}
+              height={40}
+              priority
+              className="h-10 w-9 shrink-0 object-contain"
+            />
+            <span aria-hidden="true" className="kairos-header-wordmark text-[#171717] dark:text-[#F5F5F2]">
+              <span className="kairos-header-wordmark-primary">kairos</span>
+              <span className="kairos-header-wordmark-secondary">NEXUS GLOBAL</span>
+            </span>
+          </Link>
 
           <nav
             aria-label="Primary navigation"
@@ -198,7 +189,7 @@ export function Header() {
           </nav>
 
           <div className="kairos-header-actions hidden items-center gap-2 lg:flex">
-            <div
+            {!partner && <div
               className="kairos-audience-switch flex rounded-full border border-black/10 bg-white/70 p-1 dark:border-white/10 dark:bg-white/[0.04]"
               aria-label="Choose audience"
             >
@@ -219,86 +210,26 @@ export function Header() {
                   {audience === "company" ? "For companies" : "For talent"}
                 </button>
               ))}
-            </div>
+            </div>}
 
             <ThemeToggle />
 
-            {user ? (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsUserMenuOpen((open) => !open)}
-                  aria-label="Open account menu"
-                  aria-expanded={isUserMenuOpen}
-                  className={cn(
-                    "flex h-11 w-11 items-center justify-center rounded-full bg-[#DE028E] text-sm font-semibold text-white",
-                    focusRing,
-                  )}
-                >
-                  {userInitials || "U"}
-                </button>
-                {isUserMenuOpen && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Close account menu"
-                      className="fixed inset-0 z-40 cursor-default"
-                      onClick={() => setIsUserMenuOpen(false)}
-                    />
-                    <div className="absolute right-0 top-12 z-50 w-52 rounded-[20px] border border-black/10 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#1D1D1D]">
-                      <Link
-                        href="/dashboard"
-                        onClick={() => setIsUserMenuOpen(false)}
-                        className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-[#5F5F5B] hover:bg-[#F7F7F5] dark:text-[#B7B7B2] dark:hover:bg-white/[0.06]"
-                      >
-                        <PiUser aria-hidden="true" className="h-4 w-4" />
-                        Dashboard
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm text-[#C00079] hover:bg-[#DE028E]/[0.06] dark:text-[#FEC2E8] dark:hover:bg-[#FEC2E8]/[0.08]"
-                      >
-                        <PiSignOut aria-hidden="true" className="h-4 w-4" />
-                        Log out
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <>
-                <a
-                  href="https://app.kairosng.com/auth/login"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(
-                    "kairos-header-signin inline-flex min-h-11 items-center rounded-full px-2 text-sm font-medium text-[#5F5F5B] transition-colors hover:text-[#171717] dark:text-[#B7B7B2] dark:hover:text-white",
-                    focusRing,
-                  )}
-                >
-                  Sign in
-                </a>
-                {primaryAction}
-              </>
-            )}
+            <a
+              href="https://app.kairosng.com/auth/login"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "kairos-header-signin inline-flex min-h-11 items-center rounded-full px-2 text-sm font-medium text-[#5F5F5B] transition-colors hover:text-[#171717] dark:text-[#B7B7B2] dark:hover:text-white",
+                focusRing,
+              )}
+            >
+              Sign in
+            </a>
+            {primaryAction}
           </div>
 
           <div className="ml-auto flex items-center gap-1 lg:hidden">
             <ThemeToggle />
-            {user && (
-              <button
-                type="button"
-                onClick={() => router.push("/dashboard")}
-                aria-label="Open dashboard"
-                className={cn(
-                  "flex h-11 w-11 items-center justify-center rounded-full bg-[#DE028E] text-sm font-semibold text-white",
-                  focusRing,
-                )}
-              >
-                {userInitials || "U"}
-              </button>
-            )}
             <button
               ref={menuButtonRef}
               type="button"
@@ -351,6 +282,7 @@ export function Header() {
           </div>
 
           <div className="my-4 h-px bg-black/10 dark:bg-white/10" />
+          {!partner && <>
           <p className="px-3 pb-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[#666661] dark:text-[#B7B7B2]">
             I am here to
           </p>
@@ -385,47 +317,21 @@ export function Header() {
             </button>
           </div>
 
+          </>}
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {!user && (
-              <a
-                href="https://app.kairosng.com/auth/login"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setIsMenuOpen(false)}
-                className={cn(
-                  "inline-flex min-h-11 items-center justify-center rounded-full border border-black/10 bg-white px-5 text-sm font-semibold text-[#171717] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#F5F5F2]",
-                  focusRing,
-                )}
-              >
-                Sign in
-              </a>
-            )}
-            {user ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  onClick={() => setIsMenuOpen(false)}
-                  className={cn(
-                    "inline-flex min-h-11 items-center justify-center rounded-full bg-[#DE028E] px-5 text-sm font-semibold text-white",
-                    focusRing,
-                  )}
-                >
-                  Dashboard
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className={cn(
-                    "inline-flex min-h-11 items-center justify-center rounded-full border border-[#DE028E]/20 px-5 text-sm font-semibold text-[#C00079] dark:border-[#FEC2E8]/40 dark:text-[#FEC2E8]",
-                    focusRing,
-                  )}
-                >
-                  Log out
-                </button>
-              </>
-            ) : (
-              primaryAction
-            )}
+            <a
+              href="https://app.kairosng.com/auth/login"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsMenuOpen(false)}
+              className={cn(
+                "inline-flex min-h-11 items-center justify-center rounded-full border border-black/10 bg-white px-5 text-sm font-semibold text-[#171717] dark:border-white/10 dark:bg-white/[0.04] dark:text-[#F5F5F2]",
+                focusRing,
+              )}
+            >
+              Sign in
+            </a>
+            {primaryAction}
           </div>
         </nav>
         </div>

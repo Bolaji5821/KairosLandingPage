@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { BriefcaseBusiness, Check, Handshake, MessageCircle, Quote, Users } from "lucide-react";
+import { useBusinessInquiry } from "@/components/providers/business-inquiry-provider";
+import { reviews } from "@/lib/reviews";
+import { rememberPartnerReferral } from "@/lib/partner-referral";
+import type { Partner } from "@/lib/partners";
+import styles from "./partner-landing.module.css";
+
+const services = [
+  { icon: BriefcaseBusiness, title: "Find your next hire", copy: "Tell us what your team needs. We’ll help you find talent suited to the role and your business." },
+  { icon: Users, title: "Grow your team", copy: "Bring in the people you need as your priorities evolve." },
+  { icon: MessageCircle, title: "Get support along the way", copy: "Work with Kairos to understand your options, vision, and hiring goals, and move your company forward." },
+];
+
+export function PartnerLanding({ partner }: { partner: Partner }) {
+  const { openRequestModal } = useBusinessInquiry();
+  useEffect(() => rememberPartnerReferral(partner), [partner]);
+
+  const requestTalent = () => {
+    rememberPartnerReferral(partner);
+    openRequestModal();
+  };
+
+  return (
+    <div className={styles.page}>
+      <aside className={styles.banner} aria-label="Exclusive partnership benefit">
+        <div className={styles.container}>
+          <span className={styles.partnership}><Handshake aria-hidden="true" /> Kairos × {partner.name}</span>
+          <p>Exclusive <strong>{partner.discountPercent}% discount</strong> on talent payments for startups in the {partner.shortName} network.</p>
+          <a href="#pricing">Explore your benefit</a>
+        </div>
+      </aside>
+
+      <section className={`${styles.hero} ${styles.container}`} aria-labelledby="partner-title">
+        <div className={styles.heroCopy}>
+          <p className={styles.eyebrow}>For the builders in the {partner.shortName} network</p>
+          <h1 id="partner-title">Your next stage of growth starts with <em>the right people.</em></h1>
+          <p className={styles.lead}>Find talent to move your business forward. Kairos helps startups build their teams, so founders can focus on building their companies.</p>
+          <p className={styles.heroNote}>Through our partnership with {partner.name}, your company gets exclusive access to more affordable talent pricing.</p>
+          <button className={styles.primary} type="button" onClick={requestTalent}>Find your next hire</button>
+          <div className={styles.heroFoot}><span aria-hidden="true" /><p>Skilled African talent. Human-led matching.</p></div>
+        </div>
+        <div className={styles.heroVisual}>
+          <div className={styles.photo}>
+            <Image src={partner.heroImage.src} alt={partner.heroImage.alt} fill priority sizes="(max-width: 767px) 100vw, 45vw" />
+          </div>
+        </div>
+      </section>
+
+      <section id="about" className={`${styles.about} ${styles.container}`} aria-labelledby="about-title">
+        <p className={styles.eyebrow}>Meet Kairos</p>
+        <div>
+          <h2 id="about-title">You’re building something ambitious. <em>Build the team to match.</em></h2>
+          <div className={styles.aboutCopy}><p>Every hire matters when you’re growing.</p><p>Kairos connects businesses with skilled African talent that fits their needs. Whether you’re filling a key role or expanding your team, we help you take the next step.</p></div>
+        </div>
+      </section>
+
+      <section id="services" className={`${styles.services} ${styles.container}`} aria-labelledby="services-title">
+        <div className={styles.sectionHeading}><p className={styles.eyebrow}>What we offer</p><h2 id="services-title">Talent support built around <em>your business.</em></h2></div>
+        <div className={styles.serviceGrid}>{services.map(({ icon: Icon, title, copy }) => <article key={title} className={styles.service}><span className={styles.serviceIcon}><Icon aria-hidden="true" /></span><h3>{title}</h3><p>{copy}</p></article>)}</div>
+      </section>
+
+      <section id="reviews" className={styles.reviews} aria-labelledby="reviews-title">
+        <div className={styles.container}>
+          <div className={styles.sectionHeading}><p className={styles.eyebrow}>Their words</p><h2 id="reviews-title">Hear from teams <em>we’ve supported.</em></h2></div>
+          <div className={styles.reviewGrid}>{reviews.filter((review) => review.id !== "kairos-talent-client-success").map((review) => <figure key={review.id} className={styles.review}><Quote aria-hidden="true" /><blockquote>“{review.quote}”</blockquote><figcaption><span className={styles.avatar} aria-hidden="true">{review.initials}</span><span><strong>{review.name}</strong><span>{review.company}</span></span><span className={styles.reviewService}>{review.service}</span></figcaption></figure>)}</div>
+          <Link className={styles.textLink} href="/reviews">More experiences with Kairos</Link>
+        </div>
+      </section>
+
+      <section id="pricing" className={`${styles.pricing} ${styles.container}`} aria-labelledby="pricing-title">
+        <div className={styles.pricingCopy}><p className={styles.eyebrow}>Partner pricing</p><h2 id="pricing-title">Your next hire.<br /><em>With a {partner.shortName} advantage.</em></h2><p>As part of the {partner.name} network, you receive <strong>{partner.discountPercent}% off eligible talent payments</strong> through Kairos.</p><p>We’ll confirm the details for your hiring needs before you proceed.</p></div>
+        <div className={styles.priceCard}>
+          <div className={styles.priceCardTop}><span>{partner.shortName} partner benefit</span><Handshake aria-hidden="true" /></div>
+          <p className={styles.priceOriginal}><s>Standard talent pricing</s></p>
+          <p className={styles.priceDiscount}>{partner.discountPercent}% <span>off</span></p>
+          <p className={styles.priceScope}>eligible talent payments</p>
+          <div className={styles.priceDetail}><h3>Pricing tailored to your hiring needs.</h3><p>Tell us about your role and scope. Your quote will show your talent pricing and applicable partner discount.</p></div>
+          <p className={styles.priceCheck}><Check aria-hidden="true" /> Exclusive to the {partner.shortName} network</p>
+          <button className={styles.primary} type="button" onClick={requestTalent}>Discuss your hiring needs</button>
+          <p className={styles.terms}>Partner pricing applies to eligible talent payments. Details confirmed with your quote.</p>
+        </div>
+      </section>
+
+      <section id="how-it-works" className={`${styles.steps} ${styles.container}`} aria-labelledby="steps-title">
+        <div className={styles.sectionHeading}><p className={styles.eyebrow}>How to get started</p><h2 id="steps-title">Tell us who you need.<br /><em>Let’s take it from there.</em></h2></div>
+        <ol className={styles.stepGrid}>
+          <li><h3>Share your hiring needs.</h3><p>Tell us about your business and the role you’re looking to fill.</p></li>
+          <li><h3>Explore your options.</h3><p>We’ll walk you through relevant services and pricing.</p></li>
+          <li><h3>Move forward with your partner benefit.</h3><p>We’ll confirm your {partner.shortName} discount and apply it as needed.</p></li>
+        </ol>
+      </section>
+
+      <section className={styles.finalWrap} aria-labelledby="final-title"><div className={`${styles.final} ${styles.container}`}><div><p className={styles.eyebrow}>Your next chapter</p><h2 id="final-title">Ready to build<br /><em>your next chapter?</em></h2><p>Let’s find the people who can help you get there.</p></div><div className={styles.finalActions}><button className={styles.primary} type="button" onClick={requestTalent}>Talk to Kairos</button><p>Referred through {partner.name}?<br />Your partner benefit starts here.</p></div></div></section>
+    </div>
+  );
+}

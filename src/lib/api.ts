@@ -1,27 +1,21 @@
+import { withPartnerReferral } from "./partner-referral";
 import axios, {
   AxiosInstance,
-  InternalAxiosRequestConfig,
-  AxiosResponse,
-  AxiosError,
 } from "axios";
 import {
   Code,
   Palette,
-  Headset,
   Brain,
   FileText,
   Users,
   Briefcase,
   Database,
-  Layout,
-  BarChart,
   Settings,
   Search,
   Megaphone,
   Video,
   UserCheck,
 } from "lucide-react";
-import { getStorageItem, removeStorageItem } from "./storage";
 
 // const API_BASE_URL = "http://localhost:7700/api/v1";
 const API_BASE_URL =
@@ -33,34 +27,6 @@ const apiClient: AxiosInstance = axios.create({
     "Content-Type": "application/json",
   },
 });
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = getStorageItem("authToken");
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error: AxiosError) => {
-    return Promise.reject(error);
-  },
-);
-
-apiClient.interceptors.response.use(
-  (response: AxiosResponse) => {
-    return response;
-  },
-  (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      if (typeof window !== "undefined") {
-        removeStorageItem("authToken");
-        window.location.href = "https://app.kairosng.com/auth/login";
-      }
-    }
-    return Promise.reject(error);
-  },
-);
-
 export interface Job {
   id: string;
   title: string;
@@ -344,7 +310,7 @@ export async function submitBusinessRequest(
     formData.append("selectedTalentId", input.selectedTalentId);
   }
   formData.append("subject", input.subject);
-  formData.append("message", input.message);
+  formData.append("message", withPartnerReferral(input.message));
   input.attachments.forEach((file) => formData.append("attachments", file));
 
   const response = await apiClient.post(
@@ -378,71 +344,8 @@ export async function scheduleCustomerSuccessCall(
 ): Promise<ApiResponse<CallBookingResult>> {
   const response = await apiClient.post(
     "/business-inquiries/call-bookings",
-    input,
+    { ...input, projectSummary: withPartnerReferral(input.projectSummary) },
   );
-  return response.data;
-}
-
-export type UserRole = "STUDENT" | "COMPANY" | "ADMIN" | "SUPERADMIN";
-
-export interface RegisterRequest {
-  email: string;
-  firstName: string;
-  lastName: string;
-  password: string;
-  role: UserRole;
-  otp: string;
-  companyName?: string;
-  dob?: string;
-}
-
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface AuthResponse {
-  token: string;
-  reference?: string;
-  user?: {
-    email: string;
-    role: UserRole;
-    firstName?: string;
-    lastName?: string;
-  };
-}
-
-export async function generateOTP(email: string): Promise<ApiResponse<void>> {
-  const response = await apiClient.get(`/default/generate-otp`, {
-    params: {
-      destination: "email",
-      identity: email,
-      len: 6,
-    },
-  });
-  return response.data;
-}
-
-export async function checkEmailExists(
-  email: string,
-): Promise<{ exists: boolean }> {
-  const response = await apiClient.get(`/auth/check-email-exist`, {
-    params: { email },
-  });
-  return response.data;
-}
-
-export async function registerUser(
-  data: RegisterRequest,
-): Promise<ApiResponse<AuthResponse>> {
-  const response = await apiClient.post(`/auth/register`, data);
-  return response.data;
-}
-
-export async function loginUser(
-  data: LoginRequest,
-): Promise<ApiResponse<AuthResponse>> {
-  const response = await apiClient.post(`/auth/login`, data);
   return response.data;
 }
 
@@ -556,273 +459,10 @@ export async function getTalentById(
   return response.data;
 }
 
-export async function forgotPassword(
-  email: string,
-): Promise<ApiResponse<void>> {
-  const response = await apiClient.post(`/auth/forgot-password`, { email });
-  return response.data;
-}
-
-export async function resetPassword(data: {
-  email: string;
-  otp: string;
-  password: string;
-}): Promise<ApiResponse<AuthResponse>> {
-  const response = await apiClient.post(`/auth/reset-password`, data);
-  return response.data;
-}
-
-export interface JobRequest {
-  title: string;
-  compensation?: string;
-  type?: string;
-  locationType?: string;
-  experienceLevel?: string;
-  yearsOfExperience?: string;
-  location?: string;
-  description: string;
-  opportunityUrl?: string;
-  companyName?: string;
-  industry?: string;
-  companySize?: string;
-  companyWebsite?: string;
-  skills?: string[];
-  applicationOpenDate?: string;
-  applicationCloseDate?: string;
-  status?: "DRAFT" | "PUBLISHED";
-  id?: string;
-}
-
-export interface RecruiterJob {
-  id: string;
-  title: string;
-  compensation?: string;
-  type?: string;
-  locationType?: string;
-  experienceLevel?: string;
-  yearsOfExperience?: string;
-  location?: string;
-  description: string;
-  opportunityUrl?: string;
-  companyName?: string;
-  industry?: string;
-  companySize?: string;
-  companyWebsite?: string;
-  skills?: string[];
-  applicationOpenDate?: string;
-  applicationCloseDate?: string;
-  status: "DRAFT" | "PUBLISHED";
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface DashboardStats {
-  totalJobs: number;
-  activeJobs: number;
-  totalApplicants: number;
-  talentMatches: number;
-}
-
-export async function getDashboardStats(): Promise<
-  ApiResponse<DashboardStats>
-> {
-  const response = await apiClient.get(`/default/dashboard-stats`);
-  return response.data;
-}
-
-export async function getRecruiterJobs(params?: {
-  page?: number;
-  limit?: number;
-}): Promise<PaginatedResponse<RecruiterJob>> {
-  const response = await apiClient.get(`/default/recruiter-jobs`, { params });
-  return response.data;
-}
-
-export async function postJob(
-  data: JobRequest,
-): Promise<ApiResponse<{ jobId: string }>> {
-  const response = await apiClient.post(`/opportunity`, data);
-  return response.data;
-}
-
-export async function updateJob(data: JobRequest): Promise<ApiResponse<void>> {
-  const response = await apiClient.patch(`/opportunity/update`, data);
-  return response.data;
-}
-
 export async function getPublicJobBySlug(
   slug: string,
 ): Promise<ApiResponse<PublicJob>> {
   const response = await apiClient.get(`/opportunity/public/${slug}`);
-  return response.data;
-}
-
-export async function getJobById(
-  jobId: string,
-): Promise<ApiResponse<RecruiterJob>> {
-  const response = await apiClient.get(`/opportunity/user-get/${jobId}`);
-  return response.data;
-}
-
-// Skill Verification Types and APIs
-export type SkillRole =
-  | "BACKEND_ENGINEER"
-  | "FRONTEND_ENGINEER"
-  | "MARKETING"
-  | "BRANDING"
-  | "GRAPHICS_DESIGN"
-  | "VIRTUAL_ASSISTANT";
-export type SubmissionStatus =
-  | "IN_PROGRESS"
-  | "SUBMITTED"
-  | "UNDER_REVIEW"
-  | "PASSED"
-  | "FAILED"
-  | "TIMED_OUT"
-  | "CANCELLED";
-export type SubmissionType = "GITHUB_PR" | "PDF_UPLOAD";
-
-export interface EvaluationResult {
-  id: string;
-  submissionId: string;
-  aiScore?: number;
-  aiRubricBreakdown?: Record<string, number>;
-  aiFeedback?: string;
-  adminOverrideScore?: number;
-  adminFeedback?: string;
-  finalScore?: number;
-  status: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
-}
-
-export interface Submission {
-  id: string;
-  userId: string;
-  caseStudyId: string;
-  role: SkillRole;
-  submissionType: SubmissionType;
-  status: SubmissionStatus;
-  startedAt: string;
-  submittedAt?: string;
-  expiresAt: string;
-  githubPrUrl?: string;
-  githubPrNumber?: number;
-  pdfFileUrl?: string;
-  extractedText?: string;
-  attemptNumber: number;
-  roleAttemptNumber: number;
-  cooldownEndsAt?: string;
-  failureReason?: string;
-  user: {
-    id: string;
-    email: string;
-    profile?: {
-      firstName?: string;
-      lastName?: string;
-    };
-  };
-  evaluationResult?: EvaluationResult;
-  caseStudy?: {
-    title: string;
-    role: SkillRole;
-  };
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SkillVerificationConfig {
-  passThreshold: number;
-  autoApproveThreshold: number;
-  autoFailThreshold: number;
-  maxAttempts: number;
-  cooldownInDays: number;
-  submissionWindowHours: number;
-}
-
-export interface QueueQueryParams {
-  page?: number;
-  limit?: number;
-  sortBy?: "aiScore" | "role" | "submittedAt";
-  sortOrder?: "asc" | "desc";
-  role?: SkillRole;
-  scoreBand?: "AUTO_APPROVE" | "GRAY_ZONE" | "AUTO_FAIL";
-  minAiScore?: number;
-  maxAiScore?: number;
-}
-
-export interface QueueResponseData {
-  items: Submission[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-  config: SkillVerificationConfig;
-}
-
-export async function getSkillVerificationQueue(
-  params?: QueueQueryParams,
-): Promise<ApiResponse<QueueResponseData>> {
-  const response = await apiClient.get(`/admin/skill-verifications/queue`, {
-    params,
-  });
-  return response.data;
-}
-
-export async function getSubmissionDetail(
-  submissionId: string,
-): Promise<ApiResponse<any>> {
-  const response = await apiClient.get(
-    `/admin/skill-verifications/queue/${submissionId}`,
-  );
-  return response.data;
-}
-
-export async function approveSubmission(
-  adminUserId: string,
-  submissionId: string,
-): Promise<ApiResponse<any>> {
-  const response = await apiClient.post(
-    `/admin/skill-verifications/approve/${submissionId}`,
-  );
-  return response.data;
-}
-
-export async function rejectSubmission(
-  adminUserId: string,
-  submissionId: string,
-): Promise<ApiResponse<any>> {
-  const response = await apiClient.post(
-    `/admin/skill-verifications/reject/${submissionId}`,
-  );
-  return response.data;
-}
-
-export async function saveOverrideScore(
-  submissionId: string,
-  data: { adminOverrideScore?: number; adminFeedback?: string },
-): Promise<ApiResponse<any>> {
-  const response = await apiClient.patch(
-    `/admin/skill-verifications/override/${submissionId}`,
-    data,
-  );
-  return response.data;
-}
-
-export async function getSkillVerificationConfig(): Promise<
-  ApiResponse<SkillVerificationConfig>
-> {
-  const response = await apiClient.get(`/admin/skill-verifications/config`);
-  return response.data;
-}
-
-export async function updateSkillVerificationConfig(
-  data: Partial<SkillVerificationConfig>,
-): Promise<ApiResponse<SkillVerificationConfig>> {
-  const response = await apiClient.patch(
-    `/admin/skill-verifications/config`,
-    data,
-  );
   return response.data;
 }
 
@@ -868,68 +508,6 @@ export async function getPublicBlogBySlug(
   return response.data;
 }
 
-export interface ScrapedBusiness {
-  id: string;
-  source: string;
-  sourceId: string;
-  mantaUrl?: string | null;
-  name?: string | null;
-  website?: string | null;
-  emails: string[];
-  phones: string[];
-  category?: string | null;
-  city?: string | null;
-  state?: string | null;
-  country?: string | null;
-  rawPayload?: Record<string, any> | null;
-  lastScrapedAt: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ScrapedBusinessQueryParams {
-  page?: number;
-  limit?: number;
-  query?: string;
-  category?: string;
-  city?: string;
-  state?: string;
-  emailStatus?: "with_email" | "without_email" | "";
-}
-
-export interface AdminScrapedBusinessesResponse {
-  message: string;
-  data: {
-    items: ScrapedBusiness[];
-    meta?: {
-      withEmail: number;
-      withoutEmail: number;
-    };
-  };
-  pagination: {
-    total: number;
-    pageNo: number;
-    pageSize: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrevious: boolean;
-  };
-}
-
-export async function getAdminScrapedBusinesses(
-  params?: ScrapedBusinessQueryParams,
-): Promise<AdminScrapedBusinessesResponse> {
-  const response = await apiClient.get(`/admin/scraped-businesses`, { params });
-  return response.data;
-}
-
-export async function deleteAdminScrapedBusiness(
-  id: string,
-): Promise<ApiResponse<{ id: string }>> {
-  const response = await apiClient.delete(`/admin/scraped-businesses/${id}`);
-  return response.data;
-}
-
 export type PaymentProvider = "stripe" | "paystack" | "flutterwave";
 
 export interface InitializePaymentRequest {
@@ -971,35 +549,4 @@ export async function verifyPayment(
     `/payments/${provider}/verify/${reference}`,
   );
   return response.data;
-}
-
-export type ChatEventType =
-  | "join"
-  | "leave"
-  | "message"
-  | "typing"
-  | "read"
-  | "ping";
-
-export interface ChatEvent {
-  type: ChatEventType;
-  roomId?: string;
-  message?: string;
-  payload?: Record<string, unknown>;
-}
-
-export function createChatSocket(token = getStorageItem("authToken") || "") {
-  const wsUrl = API_BASE_URL.replace(/^https?:\/\//, (protocol) =>
-    protocol === "https://" ? "wss://" : "ws://",
-  ).replace(/\/api\/v\d+\/?$/, "");
-
-  return new WebSocket(`${wsUrl}/chat?token=${encodeURIComponent(token)}`);
-}
-
-export function sendChatEvent(socket: WebSocket, event: ChatEvent) {
-  if (socket.readyState !== WebSocket.OPEN) {
-    throw new Error("Chat socket is not open");
-  }
-
-  socket.send(JSON.stringify(event));
 }

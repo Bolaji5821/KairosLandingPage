@@ -9,27 +9,28 @@ import { CookieConsent } from "@/components/ui/cookie-consent";
 import { BusinessInquiryProvider } from "@/components/providers/business-inquiry-provider";
 
 import { usePathname } from "next/navigation";
+import { getPartnerForPath } from "@/lib/partners";
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
   const { setIntent, showModal, setShowModal } = useIntent();
   const pathname = usePathname();
-  
-  const isDashboard = pathname.startsWith("/dashboard");
+
   const isEmbedded = pathname.startsWith("/embed/");
+  const isPartnerPage = Boolean(getPartnerForPath(pathname));
 
   return (
     <div className={`min-h-screen flex flex-col bg-[var(--background)] dark:bg-black transition-colors duration-300${pathname === "/" ? " product-site-shell" : ""}`}>
       {!isEmbedded && <Header />}
-      
+
       <main className="flex-1">
         {children}
       </main>
 
-      {!isDashboard && !isEmbedded && <Footer />}
+      {!isEmbedded && <Footer />}
 
       {!isEmbedded && <ScrollToTop />}
 
-      {!isEmbedded && (
+      {!isEmbedded && !isPartnerPage && (
         <ClientIntentModal
           isOpen={showModal}
           onClose={() => setShowModal(false)}
@@ -37,7 +38,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {!isDashboard && !isEmbedded && <CookieConsent />}
+      {!isEmbedded && <CookieConsent />}
     </div>
   );
 }

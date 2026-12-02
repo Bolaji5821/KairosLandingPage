@@ -2,13 +2,32 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, MapPin, Phone, Mail, Send, MessageCircle, Loader2 } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, Mail, Send, MessageCircle, Loader2, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { useBusinessInquiry } from "@/components/providers/business-inquiry-provider";
+import {
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_URL,
+  CONTACT_WHATSAPP_URL,
+  WHATSAPP_GROUP_URL,
+} from "@/lib/contact-links";
 
 const SERVICE_ID = "service_m61nt2b";
 const TEMPLATE_ID = "template_8dwls2b";
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "YOUR_PUBLIC_KEY_HERE";
+
+type ContactInfo = {
+  icon: LucideIcon;
+  title: string;
+  details: string[];
+  desc: string;
+  href?: string;
+  action?: string;
+  secondaryHref?: string;
+  secondaryAction?: string;
+  external?: boolean;
+};
 
 export function ContactClient() {
   const { openScheduleModal } = useBusinessInquiry();
@@ -51,18 +70,33 @@ export function ContactClient() {
     }
   };
 
-  const contactInfo = [
+  const contactInfo: ContactInfo[] = [
     {
       icon: Mail,
       title: "Email Us",
       details: ["info@kairosnexusglobal.com"],
       desc: "We'll respond within 24 hours",
+      href: "mailto:info@kairosnexusglobal.com",
+      action: "Send an email",
     },
     {
       icon: Phone,
-      title: "Schedule a Call",
-      details: ["Book a demo", "Speak with our team"],
-      desc: "Mon–Fri, 9am–6pm EST",
+      title: "Phone & WhatsApp",
+      details: [CONTACT_PHONE_DISPLAY],
+      desc: "Call us or start a private WhatsApp chat",
+      href: CONTACT_PHONE_URL,
+      action: "Call now",
+      secondaryHref: CONTACT_WHATSAPP_URL,
+      secondaryAction: "WhatsApp us",
+    },
+    {
+      icon: Users,
+      title: "Community",
+      details: ["Kairos WhatsApp group"],
+      desc: "Join the conversation and stay connected",
+      href: WHATSAPP_GROUP_URL,
+      action: "Join the group",
+      external: true,
     },
     {
       icon: MapPin,
@@ -75,18 +109,17 @@ export function ContactClient() {
   return (
     <div className="pt-24 pb-20 bg-white dark:bg-zinc-950 min-h-screen">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="max-w-4xl mx-auto mb-16">
           <Link
             href="/"
-            className="inline-flex items-center text-zinc-500 hover:text-[#C2185B] transition-colors mb-8 group"
+            className="inline-flex items-center text-zinc-500 hover:text-[#C00079] transition-colors mb-8 group"
           >
             <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
             Back to Home
           </Link>
 
           <div className="text-center">
-            <span className="text-[#C2185B] font-bold text-xs uppercase tracking-widest mb-4 block">
+            <span className="text-[#C00079] font-bold text-xs uppercase tracking-widest mb-4 block">
               Get in Touch
             </span>
             <h1 className="text-4xl lg:text-6xl font-bold dark:text-white leading-tight mb-6">
@@ -95,19 +128,25 @@ export function ContactClient() {
             <p className="text-zinc-500 dark:text-zinc-400 max-w-2xl mx-auto text-lg">
               Whether you’re seeking talent or seeking work, we’re here to help. Reach out and let’s explore how Kairos can work for you.
             </p>
+            <button
+              type="button"
+              onClick={openScheduleModal}
+              className="mt-7 inline-flex min-h-12 items-center justify-center rounded-full bg-[#DE028E] px-6 text-sm font-semibold text-white transition-[background-color,box-shadow] hover:bg-[#C00079] hover:shadow-lg"
+            >
+              Schedule a call
+            </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Contact Info Cards */}
           <div className="lg:col-span-4 space-y-6">
             {contactInfo.map((info, idx) => (
               <div
                 key={idx}
                 className="p-6 bg-zinc-50 dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800"
               >
-                <div className="w-12 h-12 bg-[#C2185B]/10 rounded-xl mb-4 flex items-center justify-center">
-                  <info.icon className="w-6 h-6 text-[#C2185B]" />
+                <div className="w-12 h-12 bg-[#DE028E]/10 rounded-xl mb-4 flex items-center justify-center">
+                  <info.icon className="w-6 h-6 text-[#C00079]" />
                 </div>
                 <h3 className="font-bold text-lg mb-3 dark:text-white">{info.title}</h3>
                 <div className="space-y-1 mb-2">
@@ -118,24 +157,36 @@ export function ContactClient() {
                   ))}
                 </div>
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">{info.desc}</p>
-                {info.title === "Schedule a Call" && (
-                  <button
-                    type="button"
-                    onClick={openScheduleModal}
-                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#C2185B] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#A3154D]"
-                  >
-                    Choose a Time
-                  </button>
+                {info.href && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <a
+                      href={info.href}
+                      target={info.external ? "_blank" : undefined}
+                      rel={info.external ? "noopener noreferrer" : undefined}
+                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#DE028E] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#C00079]"
+                    >
+                      {info.action}
+                    </a>
+                    {info.secondaryHref && (
+                      <a
+                        href={info.secondaryHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-zinc-200 px-4 text-sm font-semibold text-zinc-900 transition-colors hover:border-[#DE028E] hover:text-[#C00079] dark:border-zinc-700 dark:text-white dark:hover:border-[#FEC2E8] dark:hover:text-[#FEC2E8]"
+                      >
+                        {info.secondaryAction}
+                      </a>
+                    )}
+                  </div>
                 )}
               </div>
             ))}
           </div>
 
-          {/* Contact Form */}
           <div className="lg:col-span-8">
-            <div className="bg-white dark:bg-zinc-900 p-8 lg:p-12 rounded-[2.5rem] shadow-xl shadow-pink-500/5 border border-zinc-100 dark:border-zinc-800">
+            <div className="bg-white dark:bg-zinc-900 p-8 lg:p-12 rounded-[2.5rem] shadow-xl border border-zinc-100 dark:border-zinc-800">
               <div className="flex items-center gap-3 mb-8">
-                <MessageCircle className="w-6 h-6 text-[#C2185B]" />
+                <MessageCircle className="w-6 h-6 text-[#C00079]" />
                 <h2 className="text-2xl font-bold dark:text-white">Send us a message</h2>
               </div>
 
@@ -150,7 +201,7 @@ export function ContactClient() {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#C2185B] focus:border-transparent outline-none transition-all"
+                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#DE028E] focus:border-transparent outline-none transition-all"
                       placeholder="John Doe"
                     />
                   </div>
@@ -163,7 +214,7 @@ export function ContactClient() {
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#C2185B] focus:border-transparent outline-none transition-all"
+                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#DE028E] focus:border-transparent outline-none transition-all"
                       placeholder="john@company.com"
                     />
                   </div>
@@ -178,7 +229,7 @@ export function ContactClient() {
                       type="text"
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#C2185B] focus:border-transparent outline-none transition-all"
+                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#DE028E] focus:border-transparent outline-none transition-all"
                       placeholder="Your company name"
                     />
                   </div>
@@ -189,7 +240,7 @@ export function ContactClient() {
                     <select
                       value={formData.intent}
                       onChange={(e) => setFormData({ ...formData, intent: e.target.value })}
-                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#C2185B] focus:border-transparent outline-none transition-all"
+                      className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#DE028E] focus:border-transparent outline-none transition-all"
                     >
                       <option value="talent">Job Seeker (Talent)</option>
                       <option value="company">Business (Hiring Company)</option>
@@ -206,7 +257,7 @@ export function ContactClient() {
                     rows={6}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#C2185B] focus:border-transparent outline-none transition-all resize-none"
+                    className="w-full px-4 py-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:ring-2 focus:ring-[#DE028E] focus:border-transparent outline-none transition-all resize-none"
                     placeholder="Tell us about your goals, challenges, or questions..."
                   />
                 </div>
@@ -230,7 +281,7 @@ export function ContactClient() {
                 <button
                   type="submit"
                   disabled={isSending}
-                  className="w-full bg-[#C2185B] text-white py-5 rounded-2xl font-bold text-lg hover:bg-[#A3154D] transition-all shadow-lg shadow-pink-500/10 flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-[#DE028E] text-white py-5 rounded-full font-bold text-lg hover:bg-[#C00079] transition-all shadow-lg flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSending ? (
                     <>

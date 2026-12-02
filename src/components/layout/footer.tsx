@@ -6,10 +6,18 @@ import {
   PiArrowRight,
   PiInstagramLogo,
   PiLinkedinLogo,
+  PiPhone,
+  PiWhatsappLogo,
   PiXLogo,
 } from "react-icons/pi";
 import { useIntent } from "@/components/providers/intent-provider";
 import { getAppSignupUrl } from "@/lib/app-links";
+import {
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_URL,
+  CONTACT_WHATSAPP_URL,
+  WHATSAPP_GROUP_URL,
+} from "@/lib/contact-links";
 
 export function Footer() {
   const { intent } = useIntent();
@@ -91,12 +99,41 @@ export function Footer() {
             <p className="mt-5 max-w-sm text-sm leading-6 text-[#5F5F5B] dark:text-[#B7B7B2]">
               Human-led matching with skilled African professionals, building a trusted path between ambitious companies and skilled African professionals.
             </p>
-            <a
-              href="mailto:info@kairosnexusglobal.com"
-              className="mt-5 inline-block text-sm font-semibold text-[#C00079] hover:underline dark:text-[#FEC2E8]"
-            >
-              info@kairosnexusglobal.com
-            </a>
+            <div className="mt-5 flex flex-col items-start gap-2">
+              <a
+                href="mailto:info@kairosnexusglobal.com"
+                className="text-sm font-semibold text-[#C00079] hover:underline dark:text-[#FEC2E8]"
+              >
+                info@kairosnexusglobal.com
+              </a>
+              <a
+                href={CONTACT_PHONE_URL}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#171717] transition-colors hover:text-[#C00079] dark:text-[#F5F5F2] dark:hover:text-[#FEC2E8]"
+              >
+                <PiPhone aria-hidden="true" className="h-4 w-4 text-[#C00079] dark:text-[#FEC2E8]" />
+                {CONTACT_PHONE_DISPLAY}
+              </a>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a
+                href={CONTACT_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-4 text-sm font-semibold text-[#171717] transition-[border-color,color,box-shadow] hover:border-[#DE028E]/40 hover:text-[#C00079] hover:shadow-md dark:border-white/10 dark:bg-[#1D1D1D] dark:text-[#F5F5F2] dark:hover:border-[#FEC2E8]/50 dark:hover:text-[#FEC2E8]"
+              >
+                <PiWhatsappLogo aria-hidden="true" className="h-5 w-5" />
+                WhatsApp us
+              </a>
+              <a
+                href={WHATSAPP_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#DE028E] bg-[#DE028E] px-4 text-sm font-semibold text-white transition-[background-color,box-shadow] hover:bg-[#C00079] hover:shadow-md"
+              >
+                <PiWhatsappLogo aria-hidden="true" className="h-5 w-5" />
+                Join WhatsApp group
+              </a>
+            </div>
             <div className="mt-7 flex gap-2">
               {socialLinks.map((social) => (
                 <a

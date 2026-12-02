@@ -1,17 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowLeft, MapPin, Briefcase, DollarSign, Clock, Building, ExternalLink } from "lucide-react";
+import { ArrowLeft, MapPin, Briefcase, DollarSign, Building } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { getPublicJobBySlug, PublicJob } from "@/lib/api";
-import { useAuth } from "@/components/providers/auth-provider";
+import { getAppJobUrl } from "@/lib/app-links";
 
 export default function JobDetailPage() {
   const params = useParams();
-  const router = useRouter();
-  const { user } = useAuth();
   const [job, setJob] = useState<PublicJob | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -33,10 +30,6 @@ export default function JobDetailPage() {
       fetchJob();
     }
   }, [params.slug, params.id]);
-
-  const handleApply = () => {
-    window.open('https://app.kairosng.com/auth/login', '_blank');
-  };
 
   if (loading) {
     return (
@@ -113,12 +106,14 @@ export default function JobDetailPage() {
             </div>
 
             <div className="flex gap-4">
-              <button 
-                onClick={handleApply}
+              <a
+                href={getAppJobUrl(job.id)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="bg-[#C2185B] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#A3154D] transition-all shadow-lg shadow-pink-500/10"
               >
                 Apply Now
-              </button>
+              </a>
             </div>
 
             {job.description && (
