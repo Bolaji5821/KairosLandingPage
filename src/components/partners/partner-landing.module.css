@@ -32,20 +32,25 @@
 .primary:hover { background: var(--kds-brand-hover); box-shadow: 0 6px 20px rgb(222 2 142 / 16%); }
 
 .banner { border-block: 1px solid var(--partner-rule); background: var(--kds-blue-deep); color: white; }
-.banner > div { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1rem; font-size: .875rem; line-height: 1.6; }
+.banner > div { position: relative; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding-block: 1rem; padding-right: 3.5rem; font-size: .875rem; line-height: 1.6; }
+.bannerClose { position: absolute; top: .65rem; right: 0; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; color: white; background: transparent; }
+.bannerClose:hover { color: var(--kds-pink-soft); }
+.bannerClose svg { width: 1.2rem; height: 1.2rem; }
 .partnership { display: inline-flex; align-items: center; gap: .65rem; font-weight: 700; }
 .partnership svg { width: 1.3rem; height: 1.3rem; color: var(--kds-pink-soft); }
 .banner p { flex: 1 1 25rem; }
 .banner strong { color: var(--kds-pink-soft); }
 .banner a { text-decoration: underline; text-underline-offset: 4px; }
 
-.hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(2.5rem, 6vw, 6rem); padding-block: clamp(3rem, 6vw, 6rem); }
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-areas: "heading visual" "body visual"; align-items: center; column-gap: clamp(2.5rem, 6vw, 6rem); padding-block: clamp(3rem, 6vw, 6rem); }
+.heroHeading { grid-area: heading; align-self: end; }
+.heroBody { grid-area: body; align-self: start; }
 .hero h1 { max-width: 12ch; font-size: clamp(3.5rem, 5.5vw, 6rem); }
 .lead { max-width: 37rem; margin-top: 1.7rem; font-size: 1.1rem; line-height: 1.8; color: var(--partner-muted); }
 .heroNote { max-width: 36rem; margin-block: 1rem 1.8rem; color: var(--partner-muted); }
 .heroFoot { display: flex; align-items: center; gap: .7rem; margin-top: 1.5rem; color: var(--partner-muted); font-size: .875rem; }
 .heroFoot > span { width: 1.8rem; border-top: 1px solid var(--partner-accent); }
-.heroVisual { width: 100%; align-self: center; }
+.heroVisual { grid-area: visual; width: 100%; align-self: center; }
 .photo { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--partner-rule); border-radius: 1.2rem; background: white; }
 .photo img { object-fit: contain; }
 
@@ -110,7 +115,7 @@
 
 @media (min-width: 1500px) { .hero h1 { font-size: 6rem; } }
 @media (max-width: 1023px) {
-  .hero { gap: 2rem; grid-template-columns: 1.1fr 1fr; }
+  .hero { column-gap: 2rem; grid-template-columns: 1.1fr 1fr; }
   .hero h1 { font-size: clamp(3.5rem, 6vw, 5rem); }
   .sectionHeading, .about { grid-template-columns: 1fr 2.5fr; gap: 2rem; }
   .aboutCopy { grid-template-columns: 1fr; gap: .8rem; }
@@ -124,7 +129,8 @@
   .banner > div { gap: .6rem; padding-block: 1.25rem; }
   .banner p { flex-basis: 100%; }
   .banner a { margin-top: .2rem; }
-  .hero { grid-template-columns: 1fr; padding-block: 3rem; gap: 2.5rem; }
+  .hero { grid-template-columns: 1fr; grid-template-areas: "heading" "visual" "body"; padding-block: 3rem; gap: 2rem; }
+  .heroBody .lead { margin-top: 0; }
   .hero h1 { max-width: 14ch; font-size: clamp(3.4rem, 11vw, 5.5rem); }
   .about, .sectionHeading, .pricing, .final { grid-template-columns: 1fr; gap: 1rem; }
   .about { padding-block: 3.5rem; }

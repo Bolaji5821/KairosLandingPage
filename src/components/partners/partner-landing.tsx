@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BriefcaseBusiness, Check, Handshake, MessageCircle, Quote, Users } from "lucide-react";
+import { BriefcaseBusiness, Check, Handshake, MessageCircle, Quote, Users, X } from "lucide-react";
 import { useBusinessInquiry } from "@/components/providers/business-inquiry-provider";
 import { reviews } from "@/lib/reviews";
 import { rememberPartnerReferral } from "@/lib/partner-referral";
@@ -18,6 +18,8 @@ const services = [
 
 export function PartnerLanding({ partner }: { partner: Partner }) {
   const { openRequestModal } = useBusinessInquiry();
+  const [bannerVisible, setBannerVisible] = useState(true);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => rememberPartnerReferral(partner), [partner]);
 
   const requestTalent = () => {
@@ -27,27 +29,40 @@ export function PartnerLanding({ partner }: { partner: Partner }) {
 
   return (
     <div className={styles.page}>
-      <aside className={styles.banner} aria-label="Exclusive partnership benefit">
+      {bannerVisible && <aside className={styles.banner} aria-label="Exclusive partnership benefit">
         <div className={styles.container}>
           <span className={styles.partnership}><Handshake aria-hidden="true" /> Kairos × {partner.name}</span>
           <p>Exclusive <strong>{partner.discountPercent}% discount</strong> on talent payments for startups in the {partner.shortName} network.</p>
           <a href="#pricing">Explore your benefit</a>
+          <button
+            className={styles.bannerClose}
+            type="button"
+            aria-label="Close partnership banner"
+            onClick={() => {
+              setBannerVisible(false);
+              titleRef.current?.focus({ preventScroll: true });
+            }}
+          >
+            <X aria-hidden="true" />
+          </button>
         </div>
-      </aside>
+      </aside>}
 
       <section className={`${styles.hero} ${styles.container}`} aria-labelledby="partner-title">
-        <div className={styles.heroCopy}>
+        <div className={styles.heroHeading}>
           <p className={styles.eyebrow}>For the builders in the {partner.shortName} network</p>
-          <h1 id="partner-title">Your next stage of growth starts with <em>the right people.</em></h1>
-          <p className={styles.lead}>Find talent to move your business forward. Kairos helps startups build their teams, so founders can focus on building their companies.</p>
-          <p className={styles.heroNote}>Through our partnership with {partner.name}, your company gets exclusive access to more affordable talent pricing.</p>
-          <button className={styles.primary} type="button" onClick={requestTalent}>Find your next hire</button>
-          <div className={styles.heroFoot}><span aria-hidden="true" /><p>Skilled African talent. Human-led matching.</p></div>
+          <h1 id="partner-title" ref={titleRef} tabIndex={-1}>Your next stage of growth starts with <em>the right people.</em></h1>
         </div>
         <div className={styles.heroVisual}>
           <div className={styles.photo}>
             <Image src={partner.heroImage.src} alt={partner.heroImage.alt} fill priority sizes="(max-width: 767px) 100vw, 45vw" />
           </div>
+        </div>
+        <div className={styles.heroBody}>
+          <p className={styles.lead}>Find talent to move your business forward. Kairos helps startups build their teams, so founders can focus on building their companies.</p>
+          <p className={styles.heroNote}>Through our partnership with {partner.name}, your company gets exclusive access to more affordable talent pricing.</p>
+          <button className={styles.primary} type="button" onClick={requestTalent}>Find your next hire</button>
+          <div className={styles.heroFoot}><span aria-hidden="true" /><p>Skilled African talent. Human-led matching.</p></div>
         </div>
       </section>
 
